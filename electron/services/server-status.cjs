@@ -79,17 +79,22 @@ function parseStatusResponse(buffer) {
 
 function motdToText(value) {
   if (typeof value === "string") return value;
-  if (!value || typeof value !== "object") return "";
-  const ownText =
-    typeof value.text === "string"
-      ? value.text
-      : typeof value.translate === "string"
-        ? value.translate
-        : "";
-  const extras = Array.isArray(value.extra)
-    ? value.extra.map(motdToText).join("")
-    : "";
-  return `${ownText}${extras}`
+  const flatten = (part) => {
+    if (typeof part === "string") return part;
+    if (!part || typeof part !== "object") return "";
+    const ownText =
+      typeof part.text === "string"
+        ? part.text
+        : typeof part.translate === "string"
+          ? part.translate
+          : "";
+    const extras = Array.isArray(part.extra)
+      ? part.extra.map(flatten).join("")
+      : "";
+    return `${ownText}${extras}`;
+  };
+
+  return flatten(value)
     .replace(/§[0-9a-fk-or]/gi, "")
     .replace(/\s+/g, " ")
     .trim();

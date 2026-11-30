@@ -1707,7 +1707,10 @@ test("Flight Recorder flags meaningful regressions and ignores normal variance",
 test("FPS Recorder parses MangoHud FPS and frametime samples", () => {
   const summary = parseFpsCsv(
     [
-      "fps,frametime,cpu_load,gpu_load",
+      "# MangoHud capture",
+      "",
+      " fps,frametime,cpu_load,gpu_load ",
+      "# sample rows follow",
       "60,16.7,30,40",
       "58,17.2,31,41",
       "30,33.3,35,45",

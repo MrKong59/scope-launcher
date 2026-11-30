@@ -227,14 +227,14 @@ function downsampleFpsTimeline(values, limit = 80) {
 }
 
 function parseFpsCsv(text, { provider = null, sampleIntervalMs = 500 } = {}) {
-  const lines = String(text)
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => line && !line.startsWith("#"));
+  const lines = String(text).split(/\r?\n/);
   let headerIndex = -1;
   let columns = [];
+  // Hlavičku hľadáme priamo; map/filter by vytvorili ďalšie celé polia riadkov.
   for (let index = 0; index < lines.length; index += 1) {
-    const candidate = parseCsvLine(lines[index]).map(normalizedColumn);
+    const line = lines[index].trim();
+    if (!line || line.startsWith("#")) continue;
+    const candidate = parseCsvLine(line).map(normalizedColumn);
     if (
       candidate.some((column) =>
         [
@@ -266,7 +266,10 @@ function parseFpsCsv(text, { provider = null, sampleIntervalMs = 500 } = {}) {
   const samples = [];
   let firstSeconds = null;
 
-  for (const line of lines.slice(headerIndex + 1)) {
+  // Indexovaný prechod nahrádza slice(), ktoré by skopírovalo všetky dátové riadky.
+  for (let index = headerIndex + 1; index < lines.length; index += 1) {
+    const line = lines[index].trim();
+    if (!line || line.startsWith("#")) continue;
     const row = parseCsvLine(line);
     const directFps = fpsIndex >= 0 ? Number(row[fpsIndex]) : Number.NaN;
     const directFrameTime =
